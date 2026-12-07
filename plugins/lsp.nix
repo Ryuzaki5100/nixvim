@@ -76,10 +76,12 @@
     {
       key = "<leader>cd";
       action = "<cmd>Trouble diagnostics toggle<CR>";
+      options.desc = "Diagnostics (Trouble)";
     }
     {
       key = "<leader>cs";
       action = "<cmd>Trouble symbols toggle<CR>";
+      options.desc = "Symbols (Trouble)";
     }
   ];
 }

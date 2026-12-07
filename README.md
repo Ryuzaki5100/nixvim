@@ -40,8 +40,7 @@ nix run github:Ryuzaki5100/nixvim
 ### AI Assistants
 
 - **[OpenCode](https://opencode.ai)** — inline AI coding assistant with smart prompts for ask, explain, fix, review, test, document, optimize, and implement.
-- **CodeCompanion** — chat-based AI with **Gemini 2.5 Flash** and **Mistral** (local GGUF) adapters.
-- **Copilot** — GitHub Copilot via `copilot.lua` with `copilot-cmp` integration.
+- **[Claude Code](https://claude.com/claude-code)** — IDE integration via [claudecode.nvim](https://github.com/coder/claudecode.nvim) (ships its own `claude`). Claude sees your live selection, opens native diffs here to accept/reject, and gets exact `@file#Lx-y` mentions. Inside **tmux** it runs in a real side split (survives `:q`, hide/show with `<M-c>`); outside tmux it falls back to a floating window.
 
 ### Plugin Highlights
 
@@ -50,8 +49,9 @@ nix run github:Ryuzaki5100/nixvim
 - **Treesitter** — syntax highlighting, folding, auto-indent, context, and smart rename.
 - **Debugging** — full DAP integration (breakpoints, step, REPL, UI) with `<F5>`-style controls.
 - **UI** — `lualine` statusline, `neo-tree` file explorer, `which-key` popups, `noice` cmdline, `notify` notifications, `gitsigns`, `indent-blankline`, and `trouble` diagnostics.
-- **Buffer Management** — `cybu` for MRU-based tab switching (`<Tab>` / `<S-Tab>`), `bufferline`.
-- **Terminal** — `toggleterm` with floating window (toggle via `<M-x>`).
+- **Recent locations** — every file remembers the exact line/column you left it at (persisted across sessions). `<Tab>` opens a switcher with a live preview at that line; `<S-Tab>` jumps straight back to the previous location. `bufferline` for tabs.
+- **Command palette** — `<Space><Space>` / `<C-p>`: fuzzy-searchable, pre-programmed actions (run, copy refs, git, LSP, toggles, Claude…) plus every described keymap. Recently used rise to the top.
+- **Terminal** — three independent `toggleterm` shells: floating `<M-x>`, bottom `<M-b>`, side `<M-s>`.
 - **Markdown** — `render-markdown.nvim` for rendered Markdown preview, `peek` HTML preview in Firefox.
 
 ### Themes
@@ -126,11 +126,11 @@ g++ hello-world.cpp -o a   # GNU GCC, <bits/stdc++.h> works
 │   ├── default.nix            # Module aggregator (imports plugins + sub-configs)
 │   ├── options.nix            # Editor options (leader, number, indent, folding, …)
 │   ├── keymaps.nix            # Buffer management keybindings
-│   ├── custom-key-bindings.nix# Custom keybindings (insert escapes, neo-tree, cybu)
+│   ├── custom-key-bindings.nix# Custom keybindings (insert escapes, neo-tree)
 │   └── bufferline.nix         # Bufferline tab bar
 ├── plugins/
 │   ├── default.nix            # Plugin aggregator
-│   ├── completion.nix         # nvim-cmp + luasnip + copilot-cmp
+│   ├── completion.nix         # nvim-cmp + luasnip
 │   ├── lsp.nix                # LSP servers + lspsaga + trouble
 │   ├── treesitter.nix         # Treesitter + context + refactor
 │   ├── telescope.nix          # Telescope + fzf-native
@@ -139,11 +139,14 @@ g++ hello-world.cpp -o a   # GNU GCC, <bits/stdc++.h> works
 │   ├── jdtls.nix              # Java LSP (jdtls) with multi-JDK support
 │   ├── ui.nix                 # Colorschemes, custom themes, lualine, neo-tree, gitsigns
 │   ├── system-colorscheme/    # Custom colorschemes (colors/*.vim) + Omarchy palette engine (lua/omarchy_theme/)
-│   ├── terminal.nix           # Toggleterm floating terminal
-│   ├── copilot.nix            # Copilot + copilot-chat
-│   ├── codecompanion.nix      # AI chat (Gemini + Mistral adapters)
+│   ├── terminal.nix           # Float / bottom / side terminals
 │   ├── opencode.nix           # OpenCode AI assistant
-│   ├── cybu.nix               # MRU buffer switcher
+│   ├── claude-code.nix        # Claude Code (claudecode.nvim) + keymaps
+│   ├── claude-tmux/           # tmux-backed terminal provider + context helpers (lua/claude_tmux/)
+│   ├── tmux-navigator.nix     # Alt+hjkl across nvim splits and tmux panes
+│   ├── recent.nix             # Recent locations switcher (exact line), replaces cybu
+│   ├── palette.nix            # Command palette + its pre-programmed commands
+│   ├── ide-lua/               # Lua for terminals, palette, recent locations (lua/*.lua)
 │   ├── indentation.nix        # nvim-autopairs
 │   ├── HtmlPeek.nix           # Markdown preview in Firefox
 │   └── render-markdown.nix    # Rendered Markdown preview
@@ -177,7 +180,11 @@ g++ hello-world.cpp -o a   # GNU GCC, <bits/stdc++.h> works
 | Key | Action |
 |-----|--------|
 | `H` / `L` | First / last character of line |
-| `<M-x>` | Toggle floating terminal |
+| `<M-x>` / `<M-b>` / `<M-s>` | Toggle floating / bottom / side terminal (normal + terminal mode) |
+| `<Tab>` | Recent locations (Tab/S-Tab cycle, Enter jump, C-d forget, type to filter) |
+| `<S-Tab>` | Jump back to the previous location (exact line) |
+| `<Space><Space>` / `<C-p>` | Command palette |
+| `<M-h/j/k/l>` | Move between nvim splits **and** tmux panes (needs the matching tmux bindings) |
 
 ### LSP
 
@@ -229,6 +236,49 @@ g++ hello-world.cpp -o a   # GNU GCC, <bits/stdc++.h> works
 | `goo` | Append line to OpenCode |
 | `<S-C-u>` | Scroll OpenCode output up |
 | `<S-C-d>` | Scroll OpenCode output down |
+
+### Command palette
+
+Open with `<Space><Space>` or `<C-p>` and type to filter. It lists:
+
+1. Built-in commands from [`plugins/palette.nix`](plugins/palette.nix) (rebuild to change).
+2. Your own commands from `~/.config/nixvim/palette.lua`, reloaded every time the palette opens, with **no rebuild** needed. Run *Palette: edit my commands* to create it.
+3. **Every keybinding**, in normal, visual (`VIS`), insert (`INS`) and terminal (`TERM`) mode. A mapping with no description is named after what it runs. Choosing one runs it as if you had typed the keys.
+
+Type to filter by title, description or key; for example `term` shows every terminal command and binding. `Esc` or `jk` switches the prompt to normal mode, where `j`/`k` (or `gg`/`G`) move, `⏎` runs the selection, and `Esc`/`q` closes the palette. `<C-j>`/`<C-k>` move without leaving insert mode.
+
+```lua
+-- ~/.config/nixvim/palette.lua
+return {
+  { name = "Tests", cat = "Run", shell = "cd {root} && make test" },       -- bottom terminal
+  { name = "Go to config", cmd = "edit ~/nixvim/flake.nix" },               -- Ex command
+  { name = "Shout", lua = function(c) print(c.relfile, c.line) end },       -- Lua
+  { name = "Reindent", keys = "gg=G", ft = { "c", "cpp" } },                 -- keys, filetype-scoped
+}
+```
+
+Placeholders in `cmd`/`shell`: `{file} {relfile} {dir} {root} {line} {word}`.
+
+### AI / Claude Code
+
+Context is sent over the IDE protocol, so Claude gets the exact file/range. If Claude isn't running yet, the mention is queued and Claude starts.
+
+| Key | Action |
+|-----|--------|
+| `<M-c>` / `<leader>aa` | Toggle Claude (show / focus / hide the tmux pane) |
+| `<leader>af` | Send current file (`@file`) |
+| `<leader>al` | Send current line (`@file#L42`) |
+| `<leader>as` (visual) | Send selection (`@file#L10-20`) |
+| `<leader>ad` | Send the file's directory |
+| `ga{motion}` / `gaa` | Send a text object's lines / current line |
+| `<leader>ab` | Add current buffer to context |
+| `<leader>at` | Add file under cursor in neo-tree |
+| `<leader>aF` / `aL` / `aD` | **New** Claude scoped to file / line (or visual range) / file's dir, cwd = that dir |
+| `<leader>ac` | `claude --continue` in the project root |
+| `<leader>ay` / `<leader>an` | Accept / reject Claude's diff |
+| `<leader>am` | Select model |
+
+Matching prefix-free tmux bindings (`Alt-h/j/k/l`, `Alt-c`, `Alt-\`/`Alt--` splits, `Alt-z` zoom) and a `cct` fish function (one tmux session per project) live in the dotfiles `modules/common/tmux.nix`.
 
 ### Java (jdtls)
 

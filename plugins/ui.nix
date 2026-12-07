@@ -187,6 +187,7 @@
     {
       key = "<leader>e";
       action = "<cmd>Neotree toggle<CR>";
+      options.desc = "Toggle file tree";
     }
   ];
 }

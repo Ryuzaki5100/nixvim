@@ -11,10 +11,11 @@
     ./ui.nix
     ./terminal.nix
     ./HtmlPeek.nix
-    ./copilot.nix
-    ./codecompanion.nix
     ./opencode.nix
-    ./cybu.nix
+    ./claude-code.nix
+    ./tmux-navigator.nix
+    ./recent.nix
+    ./palette.nix
     ./render-markdown.nix
   ];
 }

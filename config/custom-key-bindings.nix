@@ -61,24 +61,6 @@
       };
     }
     {
-      key = "<Tab>";
-      action = ":CybuLastusedNext<CR>";
-      mode = "n";
-      options = {
-        silent = true;
-        desc = "Go to next buffer";
-      };
-    }
-    {
-      key = "<S-Tab>";
-      action = ":CybuLastusedPrev<CR>";
-      mode = "n";
-      options = {
-        silent = true;
-        desc = "Go to previous buffer";
-      };
-    }
-    {
       key = "H";
       action = "^";
       mode = "n";
