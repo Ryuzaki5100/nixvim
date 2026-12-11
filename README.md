@@ -44,13 +44,14 @@ nix run github:Ryuzaki5100/nixvim
 
 ### Plugin Highlights
 
-- **Completion** — `nvim-cmp` with LSP, Copilot, LuaSnip (friendly-snippets), path, and buffer sources.
+- **Completion** — `nvim-cmp` with LSP, LuaSnip (friendly-snippets), path, and buffer sources.
 - **Telescope** — fuzzy finder with `fzf-native` and `ui-select` extensions.
 - **Treesitter** — syntax highlighting, folding, auto-indent, context, and smart rename.
 - **Debugging** — full DAP integration (breakpoints, step, REPL, UI) with `<F5>`-style controls.
-- **UI** — `lualine` statusline, `neo-tree` file explorer, `which-key` popups, `noice` cmdline, `notify` notifications, `gitsigns`, `indent-blankline`, and `trouble` diagnostics.
+- **UI** — `lualine` statusline, `neo-tree` file explorer (rooted at the working directory and following the current file), `which-key` popups, `noice` cmdline, `notify` notifications, `gitsigns`, `indent-blankline`, and `trouble` diagnostics.
 - **Recent locations** — every file remembers the exact line/column you left it at (persisted across sessions). `<Tab>` opens a switcher with a live preview at that line; `<S-Tab>` jumps straight back to the previous location. `bufferline` for tabs.
 - **Command palette** — `<Space><Space>` / `<C-p>`: fuzzy-searchable, pre-programmed actions (run, copy refs, git, LSP, toggles, Claude…) plus every described keymap. Recently used rise to the top.
+- **Boot intro & folder picker** — a bare `nvim` plays a retro NIXVIM intro in your colorscheme, then an animated folder-card picker for choosing the working directory (`<leader>fp` any time). See [Boot intro & folder picker](#boot-intro--folder-picker).
 - **Terminal** — three independent `toggleterm` shells: floating `<M-x>`, bottom `<M-b>`, side `<M-s>`.
 - **Markdown** — `render-markdown.nvim` for rendered Markdown preview, `peek` HTML preview in Firefox.
 
@@ -262,15 +263,24 @@ Three views show which folders are where:
 - **The tab rail** along the bottom has one tab per folder here, like labels in a filing drawer. The lit tab is the selection, and the rail slides to keep it centred.
 - **The star map** (terminals 110+ columns wide) draws this folder as a sun and each subfolder as a star. A star's moons are the folders inside it, so deep folders stand out and empty ones are single faint dots. The selected star is tethered to the sun.
 
-Every move is animated in the style of the Lumon video, with folder names decoding as they appear:
+Every move is animated in the style of a vintage office terminal, with folder names decoding as they appear:
 
 - **Switching folders:** the card squashes into its clamps, leaving a ghost outline, then the next one springs out.
 - **Going inside:** the lid lifts and the card zooms through.
 - **Going out:** the card shrinks to a point while the stars collapse into their sun.
 
-Set `vim.g.nixvim_picker_motion = false` for instant redraws.
+Huge folders stay fast: a card's chips and the star map's moons stop scanning after 60 entries (the count then reads `60+ FOLDERS INSIDE`), and one folder lists at most 2,000 cards. Branch names are read from `.git/HEAD` directly, without running `git`.
 
-Open it any time with `<leader>fp`, `:Folders [dir]` or the palette ("Folder picker"); replay the intro with `:Splash`. Neo-tree follows every working-directory change: one tree, re-rooted.
+Options (set them in your config, or at runtime with `:let g:…`):
+
+| Option | Effect |
+|--------|--------|
+| `NVIM_INTRO=0` (environment) | Never play the intro at startup |
+| `vim.g.nixvim_intro = false` | Same, from Lua; the palette's *Intro: toggle on startup* flips it for the session |
+| `vim.g.nixvim_intro_speed = 2` | Speed multiplier for the intro and picker animations (default `1`) |
+| `vim.g.nixvim_picker_motion = false` | Instant redraws in the picker, no animation |
+
+Open it any time with `<leader>fp`, `:Folders [dir]` or the palette ("Folder picker"); replay the intro with `:Splash` or the palette ("Replay intro"). Neo-tree follows every working-directory change: one tree, re-rooted.
 
 ### Command palette
 
