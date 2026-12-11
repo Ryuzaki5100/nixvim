@@ -62,6 +62,12 @@
       popup_border_style = "rounded";
       enable_git_status = true;
       enable_diagnostics = true;
+      # The tree's root follows the working directory (the folder picker,
+      # :cd, "Open project root"), and the tree tracks the current file.
+      filesystem = {
+        bind_to_cwd = true;
+        follow_current_file.enabled = true;
+      };
     };
 
     which-key.enable = true;

@@ -146,7 +146,8 @@ g++ hello-world.cpp -o a   # GNU GCC, <bits/stdc++.h> works
 │   ├── tmux-navigator.nix     # Alt+hjkl across nvim splits and tmux panes
 │   ├── recent.nix             # Recent locations switcher (exact line), replaces cybu
 │   ├── palette.nix            # Command palette + its pre-programmed commands
-│   ├── ide-lua/               # Lua for terminals, palette, recent locations (lua/*.lua)
+│   ├── ide-lua/               # Lua for terminals, palette, recent locations, retro intro + folder picker (lua/retro/)
+│   ├── retro.nix              # Boot intro + folder picker wiring
 │   ├── indentation.nix        # nvim-autopairs
 │   ├── HtmlPeek.nix           # Markdown preview in Firefox
 │   └── render-markdown.nix    # Rendered Markdown preview
@@ -184,6 +185,7 @@ g++ hello-world.cpp -o a   # GNU GCC, <bits/stdc++.h> works
 | `<Tab>` | Recent locations (Tab/S-Tab cycle, Enter jump, C-d forget, type to filter) |
 | `<S-Tab>` | Jump back to the previous location (exact line) |
 | `<Space><Space>` / `<C-p>` | Command palette |
+| `<leader>fp` | Folder picker (choose the working directory) |
 | `<M-h/j/k/l>` | Move between nvim splits **and** tmux panes (needs the matching tmux bindings) |
 
 ### LSP
@@ -236,6 +238,39 @@ g++ hello-world.cpp -o a   # GNU GCC, <bits/stdc++.h> works
 | `goo` | Append line to OpenCode |
 | `<S-C-u>` | Scroll OpenCode output up |
 | `<S-C-d>` | Scroll OpenCode output down |
+
+### Boot intro & folder picker
+
+Starting `nvim` with no file plays a ~4 s retro intro: a boot log built from the real plugin list, a stippled dotted globe, and the **NIXVIM** wordmark, which dissolves until only the X remains. Every colour comes from the active colorscheme, so `:colorscheme <name>` changes it too. Any key skips it. Opening a file (`nvim file.c`, `$EDITOR`, piped stdin) never plays it, and `NVIM_INTRO=0` turns it off.
+
+Then the **folder picker** opens in the folder you launched from. It shows one card per directory (never files): first the folder itself, then its subfolders. You can climb above the launch folder all the way to `/`.
+
+| Key | Action |
+|-----|--------|
+| `←→` / `j k` | Choose a folder |
+| `l` / `Tab` | Go inside |
+| `h` / `BS` / `-` | Go out to the parent |
+| `Enter` | Make it the working directory (global `:cd`) and open Neo-tree there |
+| `f` | Working directory + find files |
+| `/` | Jump to any folder below |
+| `~` / `H` | Home / show hidden folders |
+| `t` / `r` / `?` / `q` | Theme / replay intro / help / close |
+
+Three views show which folders are where:
+
+- **The card** shows the selected folder. Its lower half lists that folder's own subfolders as chips (`┌src┐ ┌docs┐ +3 MORE`), or `EMPTY DRAWER` when there are none.
+- **The tab rail** along the bottom has one tab per folder here, like labels in a filing drawer. The lit tab is the selection, and the rail slides to keep it centred.
+- **The star map** (terminals 110+ columns wide) draws this folder as a sun and each subfolder as a star. A star's moons are the folders inside it, so deep folders stand out and empty ones are single faint dots. The selected star is tethered to the sun.
+
+Every move is animated in the style of the Lumon video, with folder names decoding as they appear:
+
+- **Switching folders:** the card squashes into its clamps, leaving a ghost outline, then the next one springs out.
+- **Going inside:** the lid lifts and the card zooms through.
+- **Going out:** the card shrinks to a point while the stars collapse into their sun.
+
+Set `vim.g.nixvim_picker_motion = false` for instant redraws.
+
+Open it any time with `<leader>fp`, `:Folders [dir]` or the palette ("Folder picker"); replay the intro with `:Splash`. Neo-tree follows every working-directory change: one tree, re-rooted.
 
 ### Command palette
 

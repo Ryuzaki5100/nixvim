@@ -76,6 +76,9 @@ let
 
     # --- Files & buffers -----------------------------------------------------
     { cat = "File"; name = "Recent locations"; key = "<Tab>"; lua = raw "function() require('recent').pick() end"; }
+    { cat = "File"; name = "Folder picker"; desc = "browse folders, pick the working directory"; key = "<leader>fp"; lua = raw "function() require('retro.folders').open() end"; }
+    { cat = "UI"; name = "Replay intro"; desc = "the NIXVIM boot animation"; cmd = "Splash"; }
+    { cat = "UI"; name = "Intro: toggle on startup"; lua = raw "function() require('retro').toggle_autoplay() end"; }
     { cat = "File"; name = "Find files"; key = "<leader>ff"; cmd = "Telescope find_files"; }
     { cat = "Search"; name = "Live grep"; key = "<leader>fg"; cmd = "Telescope live_grep"; }
     { cat = "Search"; name = "Grep word under cursor"; cmd = "Telescope grep_string"; }

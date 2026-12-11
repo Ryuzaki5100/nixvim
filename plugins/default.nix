@@ -16,6 +16,7 @@
     ./tmux-navigator.nix
     ./recent.nix
     ./palette.nix
+    ./retro.nix
     ./render-markdown.nix
   ];
 }
