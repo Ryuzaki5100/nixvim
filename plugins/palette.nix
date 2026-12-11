@@ -123,7 +123,10 @@ let
     { cat = "Toggle"; name = "Toggle: spell"; cmd = "set spell!"; }
     { cat = "Toggle"; name = "Toggle: inlay hints"; lua = raw "function() vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled()) end"; }
     { cat = "Toggle"; name = "Toggle: diagnostics"; lua = raw "function() vim.diagnostic.enable(not vim.diagnostic.is_enabled()) end"; }
-    { cat = "UI"; name = "Colorscheme"; cmd = "Telescope colorscheme enable_preview=true"; }
+    { cat = "UI"; name = "Colorscheme"; desc = "remembered across sessions"; cmd = "Telescope colorscheme enable_preview=true"; }
+    { cat = "UI"; name = "Colorscheme: reset to default"; desc = "forget the saved choice"; lua = raw "function() require('theme_memory').reset() end"; }
+    { cat = "UI"; name = "Transparency panel"; desc = "on/off, opacity, float blend"; key = "<leader>ut"; lua = raw "function() require('transparency').open() end"; }
+    { cat = "Toggle"; name = "Toggle: transparency"; key = "<leader>uT"; lua = raw "function() require('transparency').toggle() end"; }
     { cat = "UI"; name = "Keymaps (all)"; cmd = "Telescope keymaps"; }
     { cat = "UI"; name = "Ex commands (all)"; cmd = "Telescope commands"; }
     { cat = "UI"; name = "Help tags"; cmd = "Telescope help_tags"; }

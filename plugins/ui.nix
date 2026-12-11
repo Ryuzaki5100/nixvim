@@ -14,13 +14,17 @@
   colorscheme = lib.mkForce theme;
 
   # Then, once the static default above has been applied, re-resolve it at
-  # runtime so it can track the terminal:
-  #   * inside Ghostty -> the "ghostty" colorscheme mirrors the terminal's
-  #     palette and inherits its transparency (see system-colorscheme/);
-  #   * anywhere else  -> the build-time `theme` stays.
+  # runtime:
+  #   * a colorscheme you picked earlier (:colorscheme, palette, Telescope)
+  #     wins: it is saved to ~/.local/state/nvim/colorscheme.json the moment
+  #     it applies (see ide-lua/lua/theme_memory.lua; palette "Colorscheme:
+  #     reset to default" forgets it);
+  #   * otherwise, inside Ghostty -> the "ghostty" colorscheme mirrors the
+  #     terminal's palette and inherits its transparency (system-colorscheme/);
+  #   * anywhere else -> the build-time `theme` stays.
   # Set NVIM_GHOSTTY_MATCH=0 to keep the build-time theme in Ghostty.
   extraConfigLua = ''
-    require("ghostty_theme").setup_default("${theme}")
+    require("theme_memory").setup("${theme}")
   '';
 
   extraPlugins = [

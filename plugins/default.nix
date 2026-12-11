@@ -17,6 +17,7 @@
     ./recent.nix
     ./palette.nix
     ./retro.nix
+    ./transparency.nix
     ./render-markdown.nix
   ];
 }

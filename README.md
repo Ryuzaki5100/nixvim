@@ -52,6 +52,7 @@ nix run github:Ryuzaki5100/nixvim
 - **Recent locations** — every file remembers the exact line/column you left it at (persisted across sessions). `<Tab>` opens a switcher with a live preview at that line; `<S-Tab>` jumps straight back to the previous location. `bufferline` for tabs.
 - **Command palette** — `<Space><Space>` / `<C-p>`: fuzzy-searchable, pre-programmed actions (run, copy refs, git, LSP, toggles, Claude…) plus every described keymap. Recently used rise to the top.
 - **Boot intro & folder picker** — a bare `nvim` plays a retro NIXVIM intro in your colorscheme, then an animated folder-card picker for choosing the working directory (`<leader>fp` any time). See [Boot intro & folder picker](#boot-intro--folder-picker).
+- **Transparency** — a see-through editor for any colorscheme, tuned live from a retro panel with mouse-draggable sliders (`<leader>ut`). See [Transparency](#transparency).
 - **Terminal** — three independent `toggleterm` shells: floating `<M-x>`, bottom `<M-b>`, side `<M-s>`.
 - **Markdown** — `render-markdown.nvim` for rendered Markdown preview, `peek` HTML preview in Firefox.
 
@@ -67,7 +68,9 @@ Three custom colorschemes are bundled as an `extraPlugin` and can be activated w
 - `system` — **follows the active Omarchy desktop theme**. At startup it reads the live palette from `~/.local/state/omarchy/current/theme/` (the Aether `colors.toml`, or `alacritty.toml` for older themes) and drives **[aether.nvim](https://github.com/bjarneo/aether.nvim)** — the same engine Omarchy generates its own Neovim theme from — so syntax, treesitter, LSP, and plugin highlights (neo-tree, noice, gitsigns, indent-blankline, telescope, which-key, …) all match the desktop. A background watcher re-applies it automatically when you run `omarchy theme set`, so a running Neovim changes with the desktop — no restart and no per-theme configuration. Falls back to a neutral dark palette off-Omarchy.
 - `retro-orange` — amber/orange monochrome matching the Omarchy `retropc` theme (`:colorscheme retro-orange`).
 
-The default theme is resolved at runtime: inside Ghostty the `ghostty` colorscheme wins automatically, everywhere else the build-time theme below applies. Set `NVIM_GHOSTTY_MATCH=0` to keep the build-time theme even inside Ghostty.
+**Your pick is remembered.** Whatever colorscheme you choose (`:colorscheme`, the palette's *Colorscheme* picker, `t` in the folder picker) is saved the moment it applies to `~/.local/state/nvim/colorscheme.json` — outside this repo — and comes back on the next start. Other running instances switch with it. The palette's *Colorscheme: reset to default* forgets it.
+
+Without a saved pick, the default theme is resolved at runtime: inside Ghostty the `ghostty` colorscheme wins automatically, everywhere else the build-time theme below applies. Set `NVIM_GHOSTTY_MATCH=0` to keep the build-time theme even inside Ghostty.
 
 ```bash
 nix run .          # retro-orange (default; becomes ghostty inside a Ghostty terminal)
@@ -138,7 +141,7 @@ g++ hello-world.cpp -o a   # GNU GCC, <bits/stdc++.h> works
 │   ├── dap.nix                # Debug adapter protocol
 │   ├── java.nix               # Java tooling (neotest, conform, jdtls extra)
 │   ├── jdtls.nix              # Java LSP (jdtls) with multi-JDK support
-│   ├── ui.nix                 # Colorschemes, custom themes, lualine, neo-tree, gitsigns
+│   ├── ui.nix                 # Colorschemes (remembered across sessions), custom themes, lualine, neo-tree, gitsigns
 │   ├── system-colorscheme/    # Custom colorschemes (colors/*.vim) + Omarchy palette engine (lua/omarchy_theme/)
 │   ├── terminal.nix           # Float / bottom / side terminals
 │   ├── opencode.nix           # OpenCode AI assistant
@@ -147,8 +150,9 @@ g++ hello-world.cpp -o a   # GNU GCC, <bits/stdc++.h> works
 │   ├── tmux-navigator.nix     # Alt+hjkl across nvim splits and tmux panes
 │   ├── recent.nix             # Recent locations switcher (exact line), replaces cybu
 │   ├── palette.nix            # Command palette + its pre-programmed commands
-│   ├── ide-lua/               # Lua for terminals, palette, recent locations, retro intro + folder picker (lua/retro/)
+│   ├── ide-lua/               # Lua for terminals, palette, recent locations, colorscheme memory, transparency, retro intro + folder picker + GLASS panel (lua/retro/)
 │   ├── retro.nix              # Boot intro + folder picker wiring
+│   ├── transparency.nix       # Transparency mode + GLASS panel wiring
 │   ├── indentation.nix        # nvim-autopairs
 │   ├── HtmlPeek.nix           # Markdown preview in Firefox
 │   └── render-markdown.nix    # Rendered Markdown preview
@@ -168,6 +172,8 @@ g++ hello-world.cpp -o a   # GNU GCC, <bits/stdc++.h> works
 | `<leader>o` | Close all other buffers |
 | `<Tab>` / `<S-Tab>` | Next / previous buffer (MRU) |
 | `<leader>e` | Toggle file explorer |
+| `<leader>ut` | Transparency panel (GLASS) |
+| `<leader>uT` | Toggle transparency |
 
 ### Insert Mode
 
@@ -281,6 +287,51 @@ Options (set them in your config, or at runtime with `:let g:…`):
 | `vim.g.nixvim_picker_motion = false` | Instant redraws in the picker, no animation |
 
 Open it any time with `<leader>fp`, `:Folders [dir]` or the palette ("Folder picker"); replay the intro with `:Splash` or the palette ("Replay intro"). Neo-tree follows every working-directory change: one tree, re-rooted.
+
+### Transparency
+
+`<leader>ut` (`:Glass`, or the palette's *Transparency panel*) opens **GLASS**, a small retro panel in the picker's colours; `<leader>uT` (`:GlassToggle`) just flips it on/off. Every key, click and drag applies immediately.
+
+```
+╭───────────── ░▒▓ GLASS ▓▒░ ──────────────╮
+│   MODE     [■ ON ]  ghostty               │
+│ ▸ OPACITY  ▕██████████████░░░░░░▏  72%    │
+│   BLEND    ▕██░░░░░░░░░░░░░░░░░░▏  10%    │
+╰───────────────────────────────────────────╯
+```
+
+| Control | What it does |
+|---------|--------------|
+| **MODE** | Clears the editor's backgrounds (Normal, floats, sign/number columns, Telescope, Neo-tree, notify…) for *any* colorscheme — what gruvbox-material's `transparent_background` does — so the terminal shows through. Survives `:colorscheme` switches; off restores the theme. |
+| **OPACITY** | How see-through the terminal is, set live through the terminal itself (below). |
+| **BLEND** | `winblend`/`pumblend` of floats and completion popups over the code. |
+
+| Key / mouse | Action |
+|-------------|--------|
+| `j` / `k` | Select row |
+| `h` / `l` | −5 / +5 (on MODE: off / on) |
+| `H` / `L` | −1 / +1 |
+| `0`–`9` | Preset 100% / 10–90% |
+| `Space` / `t` | On / off |
+| `r` | Reset opacity and blend to defaults |
+| Click / drag a bar | Set the value under the mouse |
+| Click MODE | On / off |
+| Drag the border | Move the panel (position remembered) |
+| Wheel over a bar | ±1 |
+| `q` / `Esc` / `Enter` | Close |
+
+Settings live in `~/.local/state/nvim/transparency.json` — outside this repo, so nothing reaches git — and persist until changed. Running instances follow each other.
+
+**Terminal opacity backends** (picked automatically; force one with `vim.g.nixvim_glass_terminal = "<name>"`):
+
+| Terminal | How | One-time setup (in your terminal config, not here) |
+|----------|-----|-----------------------------------------------------|
+| Ghostty | Writes `~/.local/state/ghostty/opacity.ghostty` and reloads Ghostty's config (`SIGUSR2`). Terminal-wide; off removes the override so your configured `background-opacity` returns. | `config-file = ?/home/<you>/.local/state/ghostty/opacity.ghostty` — an absolute path; with home-manager, `"?${config.home.homeDirectory}/.local/state/ghostty/opacity.ghostty"` (same pattern as the `ghostty-set-theme` include). On macOS Ghostty may only apply a new `background-opacity` after a restart. |
+| kitty | `kitty @ set-background-opacity` (this window; reset on exit) | `allow_remote_control yes`, `dynamic_background_opacity yes` |
+| Alacritty | `alacritty msg config window.opacity=…` (this window; reset on exit) | none |
+| WezTerm | `SetUserVar nvim_opacity` escape (works through tmux) | a `user-var-changed` handler setting `window_background_opacity` (empty value = reset) |
+
+Over SSH or in an unknown terminal the panel shows *terminal n/a*: MODE and BLEND still work, and the editor shows whatever opacity the terminal already has.
 
 ### Command palette
 
