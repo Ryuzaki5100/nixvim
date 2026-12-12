@@ -52,6 +52,7 @@ nix run github:Ryuzaki5100/nixvim
 - **Recent locations** — every file remembers the exact line/column you left it at (persisted across sessions). `<Tab>` opens a switcher with a live preview at that line; `<S-Tab>` jumps straight back to the previous location. `bufferline` for tabs.
 - **Command palette** — `<Space><Space>` / `<C-p>`: fuzzy-searchable, pre-programmed actions (run, copy refs, git, LSP, toggles, Claude…) plus every described keymap. Recently used rise to the top.
 - **Boot intro & folder picker** — a bare `nvim` plays a retro NIXVIM intro in your colorscheme, then an animated folder-card picker for choosing the working directory (`<leader>fp` any time). See [Boot intro & folder picker](#boot-intro--folder-picker).
+- **Screensaver** — after 5 idle minutes an animated braille scene plays in your colorscheme; any key brings the editor back untouched. Scenes are small Lua files, and the `ascii-screensaver` skill writes new ones from a description. See [Screensaver](#screensaver).
 - **Transparency** — a see-through editor for any colorscheme, tuned live from a retro panel with mouse-draggable sliders (`<leader>ut`). See [Transparency](#transparency).
 - **Terminal** — three independent `toggleterm` shells: floating `<M-x>`, bottom `<M-b>`, side `<M-s>`.
 - **Markdown** — `render-markdown.nvim` for rendered Markdown preview, `peek` HTML preview in Firefox.
@@ -150,8 +151,9 @@ g++ hello-world.cpp -o a   # GNU GCC, <bits/stdc++.h> works
 │   ├── tmux-navigator.nix     # Alt+hjkl across nvim splits and tmux panes
 │   ├── recent.nix             # Recent locations switcher (exact line), replaces cybu
 │   ├── palette.nix            # Command palette + its pre-programmed commands
-│   ├── ide-lua/               # Lua for terminals, palette, recent locations, colorscheme memory, transparency, retro intro + folder picker + GLASS panel (lua/retro/)
+│   ├── ide-lua/               # Lua for terminals, palette, recent locations, colorscheme memory, transparency, retro intro + folder picker + GLASS panel + screensaver (lua/retro/)
 │   ├── retro.nix              # Boot intro + folder picker wiring
+│   ├── screensaver.nix        # Idle screensaver wiring (scenes in ide-lua/lua/retro/scenes/)
 │   ├── transparency.nix       # Transparency mode + GLASS panel wiring
 │   ├── indentation.nix        # nvim-autopairs
 │   ├── HtmlPeek.nix           # Markdown preview in Firefox
@@ -287,6 +289,21 @@ Options (set them in your config, or at runtime with `:let g:…`):
 | `vim.g.nixvim_picker_motion = false` | Instant redraws in the picker, no animation |
 
 Open it any time with `<leader>fp`, `:Folders [dir]` or the palette ("Folder picker"); replay the intro with `:Splash` or the palette ("Replay intro"). Neo-tree follows every working-directory change: one tree, re-rooted.
+
+### Screensaver
+
+Leave the editor alone for 5 minutes and a scene takes over the screen. It is either braille dots and text in the active colorscheme (transparent in Ghostty like the rest of the editor) or a truecolor picture. Any key or click dismisses it. The key is swallowed, and you get your window, cursor and insert/terminal mode back exactly as you left them. It never starts over a float (Telescope, the folder picker, GLASS), an open cmdline, a pending operator or a macro recording. It drops to 2 fps while the terminal is unfocused.
+
+| Palette entry | Does |
+|---------------|------|
+| *Screensaver: set idle time* | 1, 2, 5, 10, 15 or 30 minutes, or off |
+| *Screensaver: choose scene* | a bundled scene, or `random` (a different one each time); plays it at once |
+| *Screensaver: play now* | preview the current choice |
+| *Screensaver: toggle* | on / off |
+
+The choice is saved in `~/.local/state/nvim/screensaver.json` (outside this repo) and survives restarts. `NVIM_SCREENSAVER=0` turns it off. `:Screensaver [name|path]` plays a bundled scene by name, or any scene file by path, without a rebuild.
+
+Scenes live in `plugins/ide-lua/lua/retro/scenes/`. They are procedural Lua, either **braille** (`draw(cv, g, t, ctx)`: dots and text in your colorscheme's tones) or **pixels** (`mode = "pixels"`: a truecolor picture at two pixels per cell, with its own palette and an opaque background, for scenes that should look real), or baked JSON frames. The contract is in [`scenes/README.md`](plugins/ide-lua/lua/retro/scenes/README.md). Bundled: `drift`, a braille planet turning in a parallax starfield, and `level-0`, a truecolor raytrace of an empty fluorescent office bay seen through a handheld camcorder. To make a new scene from a description, use the `ascii-screensaver` skill in Claude Code or OpenCode.
 
 ### Transparency
 

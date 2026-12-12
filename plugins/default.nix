@@ -17,6 +17,7 @@
     ./recent.nix
     ./palette.nix
     ./retro.nix
+    ./screensaver.nix
     ./transparency.nix
     ./render-markdown.nix
   ];
