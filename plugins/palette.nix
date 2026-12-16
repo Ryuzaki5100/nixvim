@@ -26,6 +26,36 @@ let
     # --- Palette itself -----------------------------------------------------
     { cat = "Palette"; name = "Palette: edit my commands"; desc = "~/.config/nixvim/palette.lua (no rebuild)"; lua = raw "function() require('palette').edit_user_file() end"; }
 
+    # --- App ----------------------------------------------------------------
+    { cat = "App"; name = "Quit NixVIM"; desc = "prompt for unsaved buffers, close every window and exit"; key = "<leader>Q"; lua = raw "function() require('palette').quit() end"; }
+
+    # --- Notes --------------------------------------------------------------
+    { cat = "Notes"; name = "Notes: open last note"; desc = "open the last note as a normal buffer (or close the current note)"; key = "<leader>nt"; lua = raw "function() require('notes').toggle() end"; }
+    { cat = "Notes"; name = "Notes: new note"; key = "<leader>nn"; lua = raw "function() require('notes').new_note() end"; }
+    { cat = "Notes"; name = "Notes: picker"; desc = "retro card catalogue: search, tags, preview, pin/trash/rename"; key = "<leader>nl"; lua = raw "function() require('notes').open_picker() end"; }
+    { cat = "Notes"; name = "Notes: daily note"; desc = "open or create today's note"; key = "<leader>nd"; lua = raw "function() require('notes').daily() end"; }
+    { cat = "Notes"; name = "Notes: quick capture: line/selection to inbox"; key = "<leader>ni"; lua = raw "function() require('notes.capture').append_inbox() end"; }
+    { cat = "Notes"; name = "Notes: quick capture: new note from selection"; key = "<leader>nv"; lua = raw "function() require('notes.capture').new_from_selection() end"; }
+    { cat = "Notes"; name = "Notes: quick capture: append to last/open note"; key = "<leader>nA"; lua = raw "function() require('notes.capture').append_last() end"; }
+    { cat = "Notes"; name = "Notes: quick capture: code-anchored note at file:line"; key = "<leader>nk"; lua = raw "function() require('notes.capture').code_anchor() end"; }
+    { cat = "Notes"; name = "Notes: quick capture: clipboard to new note"; key = "<leader>ny"; lua = raw "function() require('notes.capture').clipboard() end"; }
+    { cat = "Notes"; name = "Notes: toggle checkbox"; desc = "toggle - [ ] / - [x] on the current line"; key = "<leader>nx"; lua = raw "function() require('notes').toggle_checkbox() end"; }
+    { cat = "Notes"; name = "Notes: markdown help"; desc = "syntax cheat sheet, suggestions and keymaps"; key = "<leader>nh"; lua = raw "function() require('notes').help() end"; }
+    { cat = "Notes"; name = "Notes: toggle rendered markdown"; key = "<leader>nm"; lua = raw "function() require('notes').toggle_render() end"; }
+    { cat = "Notes"; name = "Notes: jump to source"; desc = "open the anchored file:line of the current note"; key = "<leader>nJ"; lua = raw "function() require('notes').jump_source() end"; }
+    { cat = "Notes"; name = "Notes: backlinks"; desc = "notes linking to the current note"; key = "<leader>nB"; lua = raw "function() require('notes').backlinks() end"; }
+    { cat = "Notes"; name = "Notes: follow wikilink"; key = "<leader>nL"; lua = raw "function() require('notes').follow_link() end"; }
+    { cat = "Notes"; name = "Notes: Claude: send note"; desc = "mention the current/last note to Claude Code"; key = "<leader>nc"; lua = raw "function() require('notes.ai').claude_send() end"; }
+    { cat = "Notes"; name = "Notes: Claude: ask about note"; desc = "mention the note and send a question to Claude Code"; key = "<leader>nC"; lua = raw "function() require('notes.ai').claude_ask() end"; }
+    { cat = "Notes"; name = "Notes: Claude: new session on note"; desc = "start a fresh Claude Code session scoped to the note"; lua = raw "function() require('notes.ai').claude_new_session() end"; }
+    { cat = "Notes"; name = "Notes: OpenCode: send note"; desc = "append the note reference to the OpenCode prompt"; key = "<leader>no"; lua = raw "function() require('notes.ai').opencode_send() end"; }
+    { cat = "Notes"; name = "Notes: OpenCode: ask about note"; desc = "prefill OpenCode ask with the note reference"; key = "<leader>nO"; lua = raw "function() require('notes.ai').opencode_ask() end"; }
+    { cat = "Notes"; name = "Notes: OpenCode: note prompts"; desc = "summarize / explain / review / action items / links + tags"; key = "<leader>nP"; lua = raw "function() require('notes.ai').opencode_prompts() end"; }
+    { cat = "Notes"; name = "Notes: git sync"; desc = "stage all, commit and push to origin"; lua = raw "function() require('notes').sync() end"; }
+    { cat = "Notes"; name = "Notes: git pull"; desc = "pull remote changes (rebase, autostash)"; lua = raw "function() require('notes').pull() end"; }
+    { cat = "Notes"; name = "Notes: git status"; lua = raw "function() require('notes').status() end"; }
+    { cat = "Notes"; name = "Notes: git setup"; desc = "choose notes folder, init/clone repo, set remote"; lua = raw "function() require('notes').setup_popup() end"; }
+
     # --- Claude / AI --------------------------------------------------------
     { cat = "Claude"; name = "Claude: toggle"; key = "<M-c>"; cmd = "ClaudeCodeFocus"; }
     { cat = "Claude"; name = "Claude: send file"; lua = raw "function() require('claude_tmux').send_file() end"; }
@@ -153,6 +183,12 @@ in
       key = "<C-p>";
       action.__raw = "function() require('palette').open() end";
       options.desc = "Command palette";
+    }
+    {
+      mode = "n";
+      key = "<leader>Q";
+      action.__raw = "function() require('palette').quit() end";
+      options.desc = "Quit NixVIM";
     }
   ];
 }

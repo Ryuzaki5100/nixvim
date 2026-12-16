@@ -20,5 +20,6 @@
     ./screensaver.nix
     ./transparency.nix
     ./render-markdown.nix
+    ./notes.nix
   ];
 }

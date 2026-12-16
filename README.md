@@ -50,7 +50,8 @@ nix run github:Ryuzaki5100/nixvim
 - **Debugging** — full DAP integration (breakpoints, step, REPL, UI) with `<F5>`-style controls.
 - **UI** — `lualine` statusline, `neo-tree` file explorer (rooted at the working directory and following the current file), `which-key` popups, `noice` cmdline, `notify` notifications, `gitsigns`, `indent-blankline`, and `trouble` diagnostics.
 - **Recent locations** — every file remembers the exact line/column you left it at (persisted across sessions). `<Tab>` opens a switcher with a live preview at that line; `<S-Tab>` jumps straight back to the previous location. `bufferline` for tabs.
-- **Command palette** — `<Space><Space>` / `<C-p>`: fuzzy-searchable, pre-programmed actions (run, copy refs, git, LSP, toggles, Claude…) plus every described keymap. Recently used rise to the top.
+- **Command palette** — `<Space><Space>` / `<C-p>`: fuzzy-searchable, pre-programmed actions (run, copy refs, git, LSP, toggles, Claude…) plus every described keymap. Recently used rise to the top. Includes **Quit NixVIM** (`<leader>Q`, prompts for unsaved buffers) and a full **Notes** section.
+- **Notes** — built-in git-backed Markdown note taking under `~/notes`: opens as normal Neovim buffers, with a retro card-catalogue picker, tags, pins, recents, full-text search, wikilinks/backlinks, checkboxes, daily notes, code capture, and LSP-like markdown suggestions while typing + shorthand. See [Notes](#notes).
 - **Boot intro & folder picker** — a bare `nvim` plays a retro NIXVIM intro in your colorscheme, then an animated folder-card picker for choosing the working directory (`<leader>fp` any time). See [Boot intro & folder picker](#boot-intro--folder-picker).
 - **Screensaver** — after 5 idle minutes an animated braille scene plays in your colorscheme; any key brings the editor back untouched. Scenes are small Lua files, and the `ascii-screensaver` skill writes new ones from a description. See [Screensaver](#screensaver).
 - **Transparency** — a see-through editor for any colorscheme, tuned live from a retro panel with mouse-draggable sliders (`<leader>ut`). See [Transparency](#transparency).
@@ -151,7 +152,8 @@ g++ hello-world.cpp -o a   # GNU GCC, <bits/stdc++.h> works
 │   ├── tmux-navigator.nix     # Alt+hjkl across nvim splits and tmux panes
 │   ├── recent.nix             # Recent locations switcher (exact line), replaces cybu
 │   ├── palette.nix            # Command palette + its pre-programmed commands
-│   ├── ide-lua/               # Lua for terminals, palette, recent locations, colorscheme memory, transparency, retro intro + folder picker + GLASS panel + screensaver (lua/retro/)
+│   ├── ide-lua/               # Lua for terminals, palette, recent locations, colorscheme memory, transparency, notes (lua/notes/), retro intro + folder picker + GLASS panel + screensaver (lua/retro/)
+│   ├── notes.nix              # Notes keymaps + wiring
 │   ├── retro.nix              # Boot intro + folder picker wiring
 │   ├── screensaver.nix        # Idle screensaver wiring (scenes in ide-lua/lua/retro/scenes/)
 │   ├── transparency.nix       # Transparency mode + GLASS panel wiring
@@ -176,6 +178,7 @@ g++ hello-world.cpp -o a   # GNU GCC, <bits/stdc++.h> works
 | `<leader>e` | Toggle file explorer |
 | `<leader>ut` | Transparency panel (GLASS) |
 | `<leader>uT` | Toggle transparency |
+| `<leader>Q` | Quit NixVIM (prompts for unsaved buffers) |
 
 ### Insert Mode
 
@@ -353,6 +356,61 @@ Settings live in `~/.local/state/nvim/transparency.json` — outside this repo, 
 | WezTerm | `SetUserVar nvim_opacity` escape (works through tmux) | a `user-var-changed` handler setting `window_background_opacity` (empty value = reset) |
 
 Over SSH or in an unknown terminal the panel shows *terminal n/a*: MODE and BLEND still work, and the editor shows whatever opacity the terminal already has.
+
+### Notes
+
+Built-in Markdown note taking. Notes are plain `.md` files with YAML frontmatter in **`~/notes`** (override with `vim.g.nixvim_notes_dir`), managed as a git repo and synced to GitHub only from explicit palette commands. The notes folder is normal files: Neo-tree and searches see it only when you are working inside it.
+
+**Setup.** On first use, if `~/notes` exists as a cloned repo it is used as-is; if it is missing, a local git repo is created automatically; if it exists but is not a repo, the retro **Notes setup** form opens (`Notes: git setup` any time) with editable Path / Folder / Remote URL fields and `[r]` init repo, `[n]` create a new folder + repo, `[c]` clone a remote, `[s]` use an existing repo. After cloning or adding a remote, `Notes: git sync` stages everything, makes a timestamped commit and pushes to `origin`; `Notes: git pull` rebases with autostash; `Notes: git status` reports branch/remote/changes.
+
+| Key | Action |
+|-----|--------|
+| `<leader>nt` | Open the last note as a normal buffer (or close the current note buffer) |
+| `<leader>nn` | New note (title prompt) |
+| `<leader>nl` | Retro note picker |
+| `<leader>nd` | Open or create today's daily note (`daily/YYYY-MM-DD.md`) |
+| `<leader>nh` | Markdown + Notion-suggestions + key help overlay |
+| `<leader>nm` | Toggle rendered Markdown (raw is the default) |
+| `<leader>nx` | Toggle `- [ ]` / `- [x]` on the current line |
+| `<C-s>` | Save now (also autosaves when switching notes/closing) |
+| `<leader>ni` | Append current line / visual selection to `inbox.md` with a `file:line` ref (normal + visual) |
+| `<leader>nv` | New note from visual selection / current line (normal + visual) |
+| `<leader>nA` | Append line / selection to the last or open note (normal + visual) |
+| `<leader>nk` | Code-anchored note at current `file:line` (normal + visual) |
+| `<leader>ny` | Clipboard → new note |
+| `<leader>nJ` | Jump to the source `file:line` of a code-anchored note |
+| `<leader>nB` | Backlinks picker for the current note |
+| `<leader>nL` | Follow the `[[wikilink]]` under the cursor |
+| `<leader>nc` / `<leader>nC` | Claude Code: send note / ask a question about the note |
+| `<leader>no` / `<leader>nO` | OpenCode: send note / ask about the note |
+| `<leader>nP` | OpenCode note prompts menu (summarize, explain, review, action items, links + tags) |
+
+**Note buffers.** Notes are ordinary Neovim file buffers opened in the current window — no custom floating, side, bottom or full-screen note window. Use native `:split`, `:vsplit`, `:tabnew`, bufferline and `:q` as with any file. Note buffers get calm window options (wrap, no line numbers), raw Markdown by default (`<leader>nm` toggles render-markdown), `<C-s>` save, autosave when leaving the buffer, and keep the same native Vim bindings as the rest of NixVIM (`q`, `?`, `gg`, macros untouched). `<CR>` in insert confirms completion when the menu is open or continues bullet / numbered / checkbox lists, and `Space` expands **Notion shorthands** at line start (`/h1`, `/h2`, `/todo`, `/bullet`, `/num`, `/quote`, `/callout`, `/code`, `/table`, `/link`, `/note`, `/date`, `[]`, `[x]`).
+
+**Suggestions (nvim-cmp).** Notes add a `notes` completion source that suggests Markdown commands and syntaxes **while typing** (like an LSP): typing words such as `head`, `h2`, `todo`, `bold`, `link`, `code`, `table`, `callout`, `note`, `date`, etc. pops up matching syntax completions that insert the Markdown with Enter; `<C-Space>` also opens the menu manually. It also provides a **`/` slash menu** (headings, todo, bullet/numbered, quote, callouts, code fence + languages, tables, divider, date/time, link, wikilink, tag, bold/italic/strike/inline) and contextual triggers (`#` headings, `-`/`*`/`+` lists, `>` quotes/callouts, ` ``` ` fence languages, `|` tables, `#tag` completion from existing tags, `[[` wikilink and `@` quick-link completion from existing note titles). Suggestions are suppressed in frontmatter and fenced code blocks.
+
+**AI integration (Claude Code + OpenCode).** Notes save themselves before every AI action. **Claude Code:** `<leader>nc` mentions the note (`@note.md`) via the IDE protocol and opens/focuses Claude; `<leader>nC` asks a question about the note (mentions it, then submits your question to the Claude terminal once connected); *Notes: Claude: new session on note* in the palette starts a fresh Claude session rooted in `~/notes` scoped to the note. **OpenCode:** `<leader>no` appends the note reference to the current OpenCode prompt without submitting; `<leader>nO` opens OpenCode ask prefilled with the note reference; `<leader>nP` opens a note-specific prompt menu (summarize, explain, review, extract action items, suggest links + tags, ask). In the picker, `C` / `O` send the selected note to Claude / OpenCode. Palette → Notes has all of these as well, and `<leader>ny` (clipboard to new note) is handy for saving an AI answer into a note.
+
+**Tags, links, todos.** Tags live in frontmatter `tags: [...]` and inline `#tag` (outside code); the picker filters by tag. Wikilinks `[[Title]]` resolve case-insensitively by title/filename; renaming a note updates `[[old title]]` links in other notes. Backlinks are computed on demand (`<leader>nB`). Feature blocks: notebooks are nested folders; inbox is `inbox.md`; deleted notes move to `trash/`; code anchors store `source_file`/`source_line` in frontmatter.
+
+**Retro picker.** Full-screen card catalogue in the folder picker's style: selected-note card (squashes/springs and decodes its title when moving), live preview pane, note tab rail, clickable scopes and tags, live full-text search.
+
+| Picker key | Action |
+|------------|--------|
+| `h` / `l`, `←` / `→`, `j` / `k` | Move between notes (animated card swap) |
+| `<CR>` | Open selected note |
+| `/` | Live full-text search (title, tags, body); `Esc` reverts, `Enter` keeps, `BS` clears after closing |
+| `n` / `d d` / `r` / `p` | New note / trash to `trash/` (double press) / rename / pin |
+| `t` / `T` | Cycle tag filter / clear tag filter |
+| `[` / `]` | Cycle scope: All, Pinned, Recents, Inbox, Daily, notebooks |
+| `v` | Toggle preview pane |
+| `C` / `O` | Send selected note to Claude Code / OpenCode |
+| `?` | Picker help overlay |
+| `q` / `Esc` | Close picker |
+
+Mouse: click scopes, tags, note tabs; wheel scrolls the preview pane (or moves selection outside it). The picker respects `vim.g.nixvim_picker_motion = false` and `vim.g.nixvim_intro_speed`.
+
+**State & commands.** Last note, recents and cursor positions live in `~/.local/state/nvim/notes.json` (outside the repo). User commands: `:Notes`, `:NotesNew`, `:NotesPicker`, `:NotesDaily`, `:NotesHelp`, `:NotesSetup`, `:NotesSync`, `:NotesPull`, `:NotesStatus`.
 
 ### Command palette
 

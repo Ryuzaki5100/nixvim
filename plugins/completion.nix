@@ -3,7 +3,10 @@
   plugins = {
     cmp = {
       enable = true;
-      autoEnableSources = true;
+      # Sources are listed explicitly (including the custom "notes" source
+      # registered by plugins/ide-lua/lua/notes/suggest.lua), so don't let
+      # autoEnableSources try to map that source name to a plugin.
+      autoEnableSources = false;
 
       settings = {
         snippet.expand = "function(args) require('luasnip').lsp_expand(args.body) end";
@@ -16,6 +19,10 @@
           }
           { name = "path"; }
           { name = "buffer"; }
+          {
+            name = "notes";
+            priority = 1500;
+          }
         ];
 
         mapping = {

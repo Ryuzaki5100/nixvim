@@ -247,6 +247,43 @@ function M.send_dir()
   mention(p and vim.fs.dirname(p) or vim.fn.getcwd())
 end
 
+---Send literal text to the running Claude pane (tmux) or snacks terminal and
+---optionally submit it with Enter. Returns true when the text was delivered.
+function M.send_text(text, opts)
+  if type(text) ~= "string" or text == "" then
+    return false
+  end
+  opts = opts or {}
+  local submit = opts.submit ~= false
+  if in_tmux() then
+    if not pane_alive(pane) then
+      return false
+    end
+    if not pane_visible(pane) then
+      show(pane, true)
+    else
+      tmux({ "select-pane", "-t", pane })
+    end
+    local _, ok = tmux({ "send-keys", "-t", pane, "-l", "--", text })
+    if not ok then
+      return false
+    end
+    if submit then
+      tmux({ "send-keys", "-t", pane, "Enter" })
+    end
+    return true
+  end
+  local ok_t, terminal = pcall(require, "claudecode.terminal")
+  if not ok_t or type(terminal.send_to_terminal) ~= "function" then
+    return false
+  end
+  local ok_s, res = pcall(terminal.send_to_terminal, text, {
+    submit = submit,
+    focus = opts.focus ~= false,
+  })
+  return ok_s and res == true
+end
+
 ---`ga{motion}` operator: sends the motion's line range.
 function M.operator(kind)
   if kind == nil then
@@ -257,9 +294,10 @@ function M.operator(kind)
 end
 
 ---Launch a *new* Claude rooted at a narrower scope, with the reference as the
----opening prompt. scope: "file" | "line" | "dir" | "range"
-function M.fresh(scope, s, e)
-  local p = buf_path()
+---opening prompt. scope: "file" | "line" | "dir" | "range".
+---`path_override` (optional) targets a specific file instead of the current buffer.
+function M.fresh(scope, s, e, path_override)
+  local p = path_override or buf_path()
   local dir = p and vim.fs.dirname(p) or vim.fn.getcwd()
   local ref
   if scope == "dir" or not p then

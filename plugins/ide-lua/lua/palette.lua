@@ -44,8 +44,10 @@ local icons = {
   UI = "󰏘 ",
   Keymap = "󰌌 ",
   Debug = "󰃤 ",
+  Notes = "󰎞 ",
   Palette = "󰘳 ",
   User = "󰀄 ",
+  App = "󰐥 ",
 }
 
 local function load_history()
@@ -355,6 +357,14 @@ function M.open()
       end,
     })
     :find()
+end
+
+---Quit the whole NixVIM IDE. Prompts to save/discard unsaved buffers via
+---`:confirm qa`; a cancelled prompt is swallowed instead of erroring.
+function M.quit()
+  vim.schedule(function()
+    pcall(vim.cmd, "confirm qa")
+  end)
 end
 
 ---Add entries at runtime (e.g. from a project's exrc).
